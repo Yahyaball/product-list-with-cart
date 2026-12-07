@@ -8,6 +8,7 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	<title>Product list with cart</title>
 </svelte:head>
 
 {@render children()}
