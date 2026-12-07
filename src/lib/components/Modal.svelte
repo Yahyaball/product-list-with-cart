@@ -25,7 +25,7 @@
 
 <dialog
   bind:this={dialog}
-  class="bg-white px-3 pb-3 py-5 rounded-t-xl w-screen max-h-dvh max-w-none fixed inset-auto bottom-0 text-rose-900 backdrop:bg-black/50"
+  class="bg-white px-3 pb-3 py-5 rounded-t-xl w-screen max-h-[calc(100dvh-4rem)] max-w-none fixed inset-auto bottom-0 text-rose-900 backdrop:bg-black/50 md:min-w-86 md:max-w-fit md:bottom-1/2 md:translate-y-1/2 md:right-1/2 md:translate-x-1/2 md:rounded-xl lg:min-w-72.75 md:p-5"
   aria-labelledby="order-confirmed-title"
 >
   <div class="flex flex-col gap-4">
