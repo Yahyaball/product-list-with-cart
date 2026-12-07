@@ -1,1 +1,1 @@
-<h1 class="bg-red-500">Hello World</h1>
+<h1 class="preset-1">Hello World</h1>

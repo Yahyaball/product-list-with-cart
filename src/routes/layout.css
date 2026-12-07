@@ -1,1 +1,50 @@
-@import 'tailwindcss';
+@import "tailwindcss";
+
+@font-face {
+  font-family: Red Hat Text;
+  src: url("../lib/assets/fonts/RedHatText-VariableFont_wght.woff2")
+    format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Red Hat Text;
+  src: url("../lib/assets/fonts/RedHatText-Italic-VariableFont_wght.woff2")
+    format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@theme {
+  --color-red: #c73b0f;
+  --color-rose-900: #260f08;
+  --color-rose-500: #87635a;
+  --color-rose-400: #ad8a85;
+  --color-rose-300: #caafa7;
+  --color-rose-100: #f5eeec;
+  --color-rose-50: #fcf8f6;
+  --color-green: #1ea575;
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --font-red-hat-text: "Red Hat Text", sans-serif;
+  --spacing: 0.5rem;
+}
+
+@utility preset-1 {
+  @apply font-red-hat-text font-bold text-[2.5rem]/[120%];
+}
+
+@utility preset-2 {
+  @apply font-red-hat-text font-bold text-2xl/[125%];
+}
+
+@utility preset-3 {
+  @apply font-red-hat-text font-semibold leading-[150%];
+}
+
+@utility preset-4 {
+  @apply font-red-hat-text text-sm/[150%];
+}
