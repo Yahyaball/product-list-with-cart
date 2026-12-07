@@ -145,3 +145,26 @@ export const products = $state<AmountProduct[]>(
     amount: 0,
   })),
 );
+
+export const addToCart = (id: number) => {
+  const product = products.find((p) => p.id === id);
+  if (product) product.amount += 1;
+};
+
+export const removeToCart = (id: number) => {
+  const product = products.find((p) => p.id === id);
+  if (product) product.amount -= 1;
+};
+
+export const removeAll = (id: number) => {
+  const product = products.find((p) => p.id === id);
+  if (product) product.amount = 0;
+};
+
+export const calculateCart = () =>
+  products.reduce((sum, item) => sum + item.amount, 0);
+
+export const grandTotal = () =>
+  products.reduce((sum, item) => {
+    return sum + item.price * item.amount;
+  }, 0);
