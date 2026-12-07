@@ -1,8 +1,8 @@
 <script lang="ts">
   import AddToCart from "#lib/components/button/AddToCart.svelte";
-  import EmptyCart from "../lib/assets/images/illustration-empty-cart.svg?component";
-  import RemoveItem from "../lib/assets/images/icon-remove-item.svg?component";
-  import CarbonNeutral from "../lib/assets/images/icon-carbon-neutral.svg?component";
+  import EmptyCart from "#lib/assets/images/illustration-empty-cart.svg?component";
+  import RemoveItem from "#lib/assets/images/icon-remove-item.svg?component";
+  import CarbonNeutral from "#lib/assets/images/icon-carbon-neutral.svg?component";
   import {
     products,
     addToCart,
@@ -18,7 +18,6 @@
 
   let showModal = $state(false);
   const handleNewOrder = () => {
-    showModal = false;
     startNewOrder();
   };
 </script>

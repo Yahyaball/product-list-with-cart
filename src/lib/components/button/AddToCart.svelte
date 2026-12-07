@@ -1,9 +1,9 @@
 <script lang="ts">
-  import AddToCartIcon from "../../assets/images/icon-add-to-cart.svg?component";
-  import Decrement from "../../assets/images/icon-decrement-default.svg?component";
-  import DecrementHover from "../../assets/images/icon-decrement-hover.svg?component";
-  import Increment from "../../assets/images/icon-increment-default.svg?component";
-  import IncrementHover from "../../assets/images/icon-increment-hover.svg?component";
+  import AddToCartIcon from "#lib/assets/images/icon-add-to-cart.svg?component";
+  import Decrement from "#lib/assets/images/icon-decrement-default.svg?component";
+  import DecrementHover from "#lib/assets/images/icon-decrement-hover.svg?component";
+  import Increment from "#lib/assets/images/icon-increment-default.svg?component";
+  import IncrementHover from "#lib/assets/images/icon-increment-hover.svg?component";
 
   interface Props {
     amount?: number;
