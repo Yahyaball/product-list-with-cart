@@ -168,3 +168,9 @@ export const grandTotal = () =>
   products.reduce((sum, item) => {
     return sum + item.price * item.amount;
   }, 0);
+
+export const startNewOrder = () => {
+  products.forEach((item) => {
+    item.amount = 0;
+  });
+};

@@ -10,15 +10,20 @@
     calculateCart,
     removeAll,
     grandTotal,
+    startNewOrder,
   } from "#lib/data/products.svelte.ts";
   import PrimaryButton from "#lib/components/button/PrimaryButton.svelte";
+  import Modal from "#lib/components/Modal.svelte";
+  import { formatCurrency } from "#lib/utils/formatCurrency.ts";
 
-  const formatCurrency = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  });
+  let showModal = $state(false);
+  const handleNewOrder = () => {
+    showModal = false;
+    startNewOrder();
+  };
 </script>
 
+<Modal bind:open={showModal} onClick={() => handleNewOrder()} />
 <div class="flex flex-col gap-1 p-3">
   <div class="flex flex-col gap-4">
     <header>
@@ -104,7 +109,9 @@
               This is a <b class="font-semibold">carbon-neutral</b> delivery
             </p>
           </div>
-          <PrimaryButton>Confirm Order</PrimaryButton>
+          <PrimaryButton onClick={() => (showModal = true)}>
+            Confirm Order
+          </PrimaryButton>
         {/if}
       </form>
     </footer>
