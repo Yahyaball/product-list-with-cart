@@ -1,6 +1,7 @@
 <script lang="ts">
   import AddToCart from "#lib/components/button/AddToCart.svelte";
   import WaffleMobile from "../lib/assets/images/image-waffle-mobile.jpg";
+  import EmptyCart from "../lib/assets/images/illustration-empty-cart.svg?component";
 </script>
 
 <div class="flex flex-col gap-1 p-3">
@@ -21,6 +22,17 @@
         </div>
       </section>
     </main>
+    <footer class="bg-white p-3 rounded-xl">
+      <form class="flex flex-col gap-3">
+        <h3 class="preset-2 text-red">Your Cart (0)</h3>
+        <div class="flex flex-col items-center gap-2 py-2 text-center">
+          <EmptyCart />
+          <p class="preset-4 font-semibold text-rose-500">
+            Your added items will appear here
+          </p>
+        </div>
+      </form>
+    </footer>
   </div>
 </div>
 
