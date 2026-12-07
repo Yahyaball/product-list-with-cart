@@ -1,6 +1,6 @@
 <script lang="ts">
   import OrderConfirmed from "#lib/assets/images/icon-order-confirmed.svg?component";
-  import { products, grandTotal } from "#lib/data/products.svelte.ts";
+  import { grandTotal, cartItems } from "#lib/data/products.svelte.ts";
   import { formatCurrency } from "#lib/utils/formatCurrency.ts";
   import PrimaryButton from "#lib/components/button/PrimaryButton.svelte";
   import { fly } from "svelte/transition";
@@ -38,6 +38,11 @@
     onoutroend={() => {
       dialog?.close();
       onClick?.();
+      backdropOn = false;
+    }}
+    oncancel={(event) => {
+      event.preventDefault();
+      void handleClick();
     }}
     bind:this={dialog}
     class={`bg-white px-3 pb-3 py-5 rounded-t-xl w-screen max-h-[calc(100dvh-4rem)] max-w-none fixed inset-auto bottom-0 text-rose-900 starting:open:backdrop:bg-black/0 backdrop:transition-all backdrop:duration-250 md:min-w-86 md:max-w-fit md:bottom-1/2 md:translate-y-1/2 md:right-1/2 md:translate-x-1/2 md:rounded-xl lg:min-w-72.75 md:p-5 ${backdropOn ? "backdrop:bg-black/50" : "backdrop:bg-transparent"}`}
@@ -54,7 +59,7 @@
         </div>
         <div class="flex flex-col gap-3 p-3 rounded-lg bg-rose-50">
           <ul class="flex flex-col gap-2">
-            {#each products.filter((item) => item.amount > 0) as item (item.id)}
+            {#each cartItems() as item (item.id)}
               <li class="flex flex-col items-center gap-2 group">
                 <div class="flex items-center gap-1 w-full">
                   <div class="flex-1 flex gap-2 items-center">
@@ -64,9 +69,9 @@
                       class="rounded-sm size-6"
                     />
                     <div class="flex line-clamp-1 flex-col gap-1 preset-4">
-                      <h3 class="font-semibold truncate">
+                      <p class="font-semibold truncate">
                         {item.name}
-                      </h3>
+                      </p>
                       <p class="flex gap-1 text-rose-500">
                         <span class="font-semibold text-red min-w-[1.3125rem]">
                           {item.amount}x

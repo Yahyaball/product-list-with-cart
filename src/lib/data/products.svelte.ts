@@ -17,7 +17,10 @@ export interface AmountProduct extends ProductProps {
   imageDesktop: string;
   id: number;
   amount: number;
+  addedAt: number;
 }
+
+let orderCounter = 0;
 
 const imageModules = import.meta.glob<{ default: string }>(
   "../assets/images/*.{png,jpg,jpeg,webp,svg}",
@@ -143,22 +146,34 @@ export const products = $state<AmountProduct[]>(
     imageTablet: getImageUrl(item.image.tablet),
     imageDesktop: getImageUrl(item.image.desktop),
     amount: 0,
+    addedAt: 0,
   })),
 );
 
 export const addToCart = (id: number) => {
   const product = products.find((p) => p.id === id);
-  if (product) product.amount += 1;
+  if (product) {
+    product.amount += 1;
+    product.addedAt = ++orderCounter;
+  }
 };
 
 export const removeToCart = (id: number) => {
   const product = products.find((p) => p.id === id);
-  if (product) product.amount -= 1;
+  if (product) {
+    if (product.amount > 0) {
+      product.amount -= 1;
+      if (product.amount === 0) product.addedAt = 0;
+    }
+  }
 };
 
 export const removeAll = (id: number) => {
   const product = products.find((p) => p.id === id);
-  if (product) product.amount = 0;
+  if (product) {
+    product.amount = 0;
+    product.addedAt = 0;
+  }
 };
 
 export const calculateCart = () =>
@@ -172,5 +187,12 @@ export const grandTotal = () =>
 export const startNewOrder = () => {
   products.forEach((item) => {
     item.amount = 0;
+    item.addedAt = 0;
   });
+};
+
+export const cartItems = () => {
+  return products
+    .filter((p) => p.amount > 0)
+    .sort((a, b) => a.addedAt - b.addedAt);
 };
