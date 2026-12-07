@@ -1,24 +1,33 @@
-# Frontend Mentor - Product list with cart
+# Frontend Mentor - Product list with cart solution
 
-![Design preview for the Product list with cart coding challenge](./preview.jpg)
+![Svelte](https://img.shields.io/badge/Svelte-%23FF3E00.svg?style=for-the-badge&logo=svelte&logoColor=white)
+![SvelteKit](https://img.shields.io/badge/SvelteKit-%23FF3E00.svg?style=for-the-badge&logo=svelte&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-%2306B6D4.svg?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-%23646CFF.svg?style=for-the-badge&logo=vite&logoColor=white)
+![ESLint](https://img.shields.io/badge/ESLint-%234B3263.svg?style=for-the-badge&logo=eslint&logoColor=white)
+![Frontend Mentor](https://img.shields.io/badge/Frontend_Mentor-%233F54A3.svg?style=for-the-badge&logo=frontendmentor&logoColor=white)
 
-## Welcome! 👋
+This is a solution to the [Product list with cart challenge on Frontend Mentor](https://www.frontendmentor.io/challenges/product-list-with-cart-0I2Gl54n6). Frontend Mentor challenges help you improve your coding skills by building realistic projects.
 
-Thanks for checking out this front-end coding challenge.
+## Table of contents
 
-[Frontend Mentor](https://www.frontendmentor.io) challenges help you improve your coding skills by building realistic projects.
+- [Overview](#overview)
+  - [The challenge](#the-challenge)
+  - [Links](#links)
+- [My process](#my-process)
+  - [Built with](#built-with)
+  - [What I learned](#what-i-learned)
+  - [Continued development](#continued-development)
+  - [Useful resources](#useful-resources)
+  - [AI Collaboration](#ai-collaboration)
+- [Author](#author)
 
-**To do this challenge, you need a good understanding of HTML, CSS and JavaScript.**
+## Overview
 
-## The challenge
+### The challenge
 
-Your challenge is to build out this product list project that includes a functional cart and get it looking as close to the design as possible.
-
-You can use any tools you like to help you complete the challenge. So, if you have something you'd like to practice, feel free to give it a go.
-
-We provide the data for the products in a local `data.json` file. So you can use that to populate the UI dynamically if you choose.
-
-Your users should be able to: 
+Users should be able to:
 
 - Add items to the cart and remove them
 - Increase/decrease the number of items in the cart
@@ -27,87 +36,149 @@ Your users should be able to:
 - View the optimal layout for the interface depending on their device's screen size
 - See hover and focus states for all interactive elements on the page
 
-### Want some support on the challenge? 
+### Screenshots
 
-[Join our community](https://www.frontendmentor.io/community) and ask questions in the **#help** channel.
+| Device  | Viewport | Screenshot                                       |
+| ------- | -------- | ------------------------------------------------ |
+| Mobile  | 375px    | ![Mobile screenshot](./screenshots/mobile.png)   |
+| Tablet  | 768px    | ![Tablet screenshot](./screenshots/tablet.png)   |
+| Desktop | 1440px   | ![Desktop screenshot](./screenshots/desktop.png) |
 
-## Where to find everything
+### Links
 
-Your task is to build out the project to the designs inside the `/design` folder. You will find both a mobile and a desktop version of the design. 
+- Solution URL: [Add solution URL here](https://your-solution-url.com)
+- Live Site URL: [Add live site URL here](https://your-live-site-url.com)
 
-The designs are in JPG static format. Using JPGs will mean that you'll need to use your best judgment for styles such as `font-size`, `padding` and `margin`. 
+## My process
 
-If you would like the Figma design file to gain experience using professional tools and build more accurate projects faster, you can [subscribe as a PRO member](https://www.frontendmentor.io/pro).
+### Built with
 
-All the required assets for this project are in the `/assets` folder. The images are already exported for the correct screen size and optimized.
+- Semantic HTML5 markup
+- CSS custom properties via Tailwind CSS 4 `@theme`
+- Flexbox and CSS Grid
+- Mobile-first workflow
+- [Svelte 5](https://svelte.dev/) - runes (`$state`, `$derived`, `$effect`, `$bindable`)
+- [SvelteKit 3](https://kit.svelte.dev/) - app framework
+- [TypeScript](https://www.typescriptlang.org/) - type safety
+- [Vite 8](https://vite.dev/) - build tool
+- [Tailwind CSS 4](https://tailwindcss.com/) - styling
+- [@poppanator/sveltekit-svg](https://github.com/poppa/sveltekit-svg) - SVGs as components or URLs
+- [@formkit/auto-animate](https://auto-animate.formkit.com/) - cart list animation
+- [ESLint](https://eslint.org/) - linting (`typescript-eslint`, `eslint-plugin-svelte`)
 
-We also include variable and static font files for the required fonts for this project. You can choose to either link to Google Fonts or use the local font files to host the fonts yourself. Note that we've removed the static font files for the font weights that aren't needed for this project.
+### What I learned
 
-There is also a `style-guide.md` file containing the information you'll need, such as color palette and fonts.
+#### 1. Native `<dialog>` + Svelte transitions don't mix cleanly
 
-## Using AI coding assistants
+`showModal()` puts the dialog in the top layer; `::backdrop` dies the instant `close()` runs. The working sequence was: animate out first, close on `onoutroend`:
 
-We've included two files to help you if you're using AI coding assistants (like Claude, GitHub Copilot, Cursor, etc.) while working on this challenge:
+```svelte
+<dialog
+  out:fly={{ y: 20, duration: 250 }}
+  onoutroend={() => dialog?.close()}
+>
+```
 
-- `AGENTS.md` - Contains detailed instructions for AI assistants on how to help you with this challenge. It's tailored to this challenge's difficulty level, so the AI will provide guidance appropriate to your learning stage—offering more support for beginner challenges and encouraging more independence on advanced ones.
-- `CLAUDE.md` - A pointer file that directs Claude-based tools to the AGENTS.md instructions.
+Calling `close()` too early (e.g. inside `$effect` when `open` flips) skips the outro entirely.
 
-**How to use them:** You don't need to do anything! These files are automatically detected by most AI coding tools. The AI will read them and adjust its behavior to be a better learning partner—guiding you toward solutions rather than just giving you the answers.
+#### 2. Svelte freezes DOM updates during outro — by design
 
-**Note:** These files are designed to help you *learn*, not to do the work for you. The AI is instructed to ask questions, give hints, and explain concepts rather than writing complete solutions.
+Once `{#if open}` goes false, class bindings on the outgoing element **stop updating**. My backdrop fade failed for exactly this reason: `class={open ? "backdrop:bg-black/50" : "backdrop:bg-transparent"}` never flipped mid-outro, so the backdrop vanished with `close()` instead of fading.
 
-## Building your project
+The fix was sequencing _before_ the outro starts:
 
-Feel free to use any workflow that you feel comfortable with. Below is a suggested process, but do not feel like you need to follow these steps:
+```js
+async function handleClick() {
+  backdropOn = false; // class flips while still fully mounted
+  await tick(); // flush the DOM change
+  open = false; // now the outro begins, frozen at transparent
+}
+```
 
-1. Initialize your project as a public repository on [GitHub](https://github.com/). Creating a repo will make it easier to share your code with the community if you need help. If you're not sure how to do this, [have a read-through of this Try Git resource](https://try.github.io/).
-2. Configure your repository to publish your code to a web address. This will also be useful if you need some help during a challenge as you can share the URL for your project with your repo URL. There are a number of ways to do this, and we provide some recommendations below.
-3. Look through the designs to start planning out how you'll tackle the project. This step is crucial to help you think ahead for CSS classes to create reusable styles.
-4. Before adding any styles, structure your content with HTML. Writing your HTML first can help focus your attention on creating well-structured content.
-5. Write out the base styles for your project, including general content styles, such as `font-family` and `font-size`.
-6. Start adding styles to the top of the page and work down. Only move on to the next section once you're happy you've completed the area you're working on.
+Same class of bug bit focus management: state changes in `onoutrostart` never reach the DOM.
 
-## Deploying your project
+#### 3. `$effect` runs on mount — guard "restore focus" logic
 
-As mentioned above, there are many ways to host your project for free. Our recommended hosts are:
+An effect like “when cart empties, focus the heading” ran on **first paint** (count was already 0) and stole focus to the cart heading on every reload. Snapshot the previous value and only act on a real transition:
 
-- [GitHub Pages](https://pages.github.com/)
-- [Vercel](https://vercel.com/)
-- [Netlify](https://www.netlify.com/)
+```js
+let prevCount = calculateCart();
 
-You can host your site using one of these solutions or any of our other trusted providers. [Read more about our recommended and trusted hosts](https://www.frontendmentor.io/guides/hosting-your-solution).
+$effect(() => {
+  const count = calculateCart();
+  if (
+    prevCount > 0 &&
+    count === 0 &&
+    document.activeElement === document.body
+  ) {
+    cartHeading?.focus();
+  }
+  prevCount = count;
+});
+```
 
-## Create a custom `README.md`
+#### 4. Focus-restore needs to know _where focus was_
 
-We strongly recommend overwriting this `README.md` with a custom one. We've provided a template inside the [`README-template.md`](./README-template.md) file in this starter code.
+After “Start New Order”, every product that ever had items tried to focus its Add-to-Cart button — last one in the DOM won. Tracking `hadFocusInside` via `focusin`/`focusout` (only clearing when `relatedTarget` truly left the stepper) means we restore focus only for the control the user was actually on.
 
-The template provides a guide for what to add. A custom `README` will help you explain your project and reflect on your learnings. Please feel free to edit our template as much as you like.
+#### 5. `role="spinbutton"` hides child buttons from TalkBack
 
-Once you've added your information to the template, delete this file and rename the `README-template.md` file to `README.md`. That will make it show up as your repository's README file.
+TalkBack treats a spinbutton as **one composite widget** — the +/− buttons inside were unreachable by swipe. Removing the role (and the wrapper’s `tabindex`) and putting `keydown` on the `<button>`s themselves made each control independently focusable, while `<output aria-live="polite">` still announces quantity changes.
 
-## Submitting your solution
+#### 6. Don’t invent `aria-valuemax`
 
-Submit your solution on the platform for the rest of the community to see. Follow our ["Complete guide to submitting solutions"](https://www.frontendmentor.io/guides/how-to-submit-solutions) for tips on how to do this.
+The cart has no quantity limit, so `aria-valuemax` would have been a lie to screen readers. ARIA allows omitting it; a fake bound is worse than none.
 
-Remember, if you're looking for feedback on your solution, be sure to ask questions when submitting it. The more specific and detailed you are with your questions, the higher the chance you'll get valuable feedback from the community.
+#### 7. `import.meta.glob` paths are relative to the file
 
-## Sharing your solution
+From `src/lib/data/products.svelte.ts`, a `/`-rooted pattern only matches the project root. Relative (`../assets/images/...`) is what actually picks up the images.
 
-There are multiple places you can share your solution:
+#### 8. Exporting `$derived` from `.svelte.ts` is not allowed
 
-1. Share your solution page in the **#finished-projects** channel of our [community](https://www.frontendmentor.io/community). 
-2. Share on [X (formerly Twitter)](https://x.com/frontendmentor) and mention **@frontendmentor**, including the repo and live URLs in your post. We'd love to take a look at what you've built and help share it around.
-3. Share your solution on [LinkedIn](https://www.linkedin.com/company/frontend-mentor/).
-4. Blog about your experience building your project. Writing about your workflow, technical choices, and talking through your code is a brilliant way to reinforce what you've learned. Great platforms to write on are [dev.to](https://dev.to/), [Hashnode](https://hashnode.com/), and [CodeNewbie](https://community.codenewbie.org/).
+Derived values can’t cross the module boundary as `$derived` exports. Export a plain function instead (`cartItems()`, `grandTotal()`) and call it in templates — reactivity still tracks the `$state` reads inside.
 
-We provide templates to help you share your solution once you've submitted it on the platform. Please do edit them and include specific questions when you're looking for feedback. 
+### Continued development
 
-The more specific you are with your questions the more likely it is that another member of the community will give you feedback.
+- **Persist the cart** (`localStorage`) so a refresh doesn’t wipe an order in progress
+- **Arrow-key navigation between cart remove buttons** — planned, then dropped when the list moved into `CartItem.svelte`; worth revisiting with delegation on a focusable container
+- **Automated a11y tests** — `vitest-axe` in CI so heading/ARIA regressions get caught without a manual TalkBack pass
+- **Focus-visible styling that matches the design system** — currently left to UA defaults on purpose
+- **Adapter swap** — `adapter-auto` for local; pin `adapter-vercel` / `adapter-netlify` / `adapter-static` for the deploy target
 
-## Got feedback for us?
+### Useful resources
 
-We love receiving feedback! We're always looking to improve our challenges and our platform. So if you have anything you'd like to mention, please email hi[at]frontendmentor[dot]io.
+- [Svelte: Transition docs](https://svelte.dev/docs/svelte/transition) - Local vs global, transition events (`onoutroend`).
+- [Svelte issue #16349: state changes in `onoutrostart` are not working](https://github.com/sveltejs/svelte/issues/16349) - Confirms the outro freeze is intentional.
+- [MDN: HTML `<dialog>` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog) - `showModal`, `cancel`, top layer, `::backdrop`.
+- [WAI-ARIA APG: Spinbutton pattern](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/) - What the role promises, and why nested buttons don’t fit it.
+- [MDN: `prefers-reduced-motion`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion) - Why `0.01ms` beats `0` for transitions.
+- [Tailwind CSS 4: `@theme`](https://tailwindcss.com/docs/theme) - Custom colors/presets without a config file.
+- [web.dev: Learn Accessibility](https://web.dev/learn/accessibility/introduction) - Structured starting point beyond this project.
 
-This challenge is completely free. Please share it with anyone who will find it useful for practice.
+### AI Collaboration
 
-**Have fun building!** 🚀
+**Tool:** [opencode](https://opencode.ai) (MiMo-V2.6-Flash Free) as a paired mentor.
+
+**How I used it:**
+
+- **Concept coaching** — why the backdrop wouldn’t animate (outro freeze), why `keydown` on a bare `<div>` fails lint, when Flexbox vs Grid applies.
+- **Debugging loops** — “onoutroend works but backdrop doesn’t” → traced to frozen class bindings → `tick()` sequencing; TalkBack skipping +/− → composite `spinbutton` role.
+- **Audits** — full pass for bugs, accessibility, and file structure before deploy (focus steal after checkout, heading hierarchy, `autoAnimate` controller leak after cart empty).
+- **Verification** — every change checkpointed with `npm run check`, `npm run lint`, `npm run build`.
+
+**What worked:**
+
+- **One instruction → one checkpoint.** Each fix landed with a clean `check`/`lint` before the next.
+- **Hypothesis, then reproduce.** “Is the class actually changing during outro?” (it wasn’t) beat guessing at CSS.
+- **Learner does the typing.** Hints first (“what happens if…?”), code written by me — the sequences I wrote are the ones I can explain now.
+
+**What didn’t:**
+
+- Asking for a full solution up front — the modal saga took several rounds, but each round taught a durable Svelte rule.
+- Skipping reproduction — the focus-on-reload bug only made sense once I saw the effect run on mount with `count === 0`.
+
+**Rule of thumb I'd keep:** treat AI output as a _hypothesis_. `svelte-check`, `eslint`, a production build, and a real screen reader are the judges.
+
+## Author
+
+- Frontend Mentor - [@Yahyaball](https://www.frontendmentor.io/profile/Yahyaball)
